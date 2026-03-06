@@ -25,6 +25,6 @@ fi
 echo "Installing local packages to $OS_TYPST_LOCAL_DIR"
 
 mkdir -p "$OS_TYPST_LOCAL_DIR"
-cp -r typst-packages/* "$OS_TYPST_LOCAL_DIR/"
+cp -r typst-packages/local/* "$OS_TYPST_LOCAL_DIR/"
 
 echo "Done!"
