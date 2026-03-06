@@ -1,0 +1,33 @@
+node_modules/
+.idea/
+.vscode/
+
+# Build artifacts
+main.js
+manifest.json
+
+# If you prefer to commit manifest.json and main.js, comment the two lines above. 
+# Typically, Obsidian plugins DO commit main.js and manifest.json to GitHub releases, 
+# but they might ignore it in the main working branch depending on the release workflow.
+# Since people often use Obsidian's BRAT to install from GitHub, committing `main.js` and `manifest.json` might be required. 
+# Let's assume standard behavior: do NOT ignore them by default, but ignore temporary build files.
+# So I will not ignore main.js/manifest.json by default here, but will ignore OS files, etc.
+
+# Obsidian specific
+.obsidian/
+
+# macOS
+.DS_Store
+
+# Typst temporary files or pdfs generated during testing (unless meant as test fixtures)
+*.pdf
+!tests/fixtures/*.pdf
+!examples/**/*.pdf
+
+# Coverage
+coverage/
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

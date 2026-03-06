@@ -1,0 +1,8 @@
+# typstmath/typst.toml (example)
+[package]
+name = "obsidian-render-example"
+version = "0.0.1"
+entrypoint = "lib.typ"
+authors = ["Antigravity"]
+license = "MIT"
+description = "Default example package for obsidian-typst-render"

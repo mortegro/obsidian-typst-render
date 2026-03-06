@@ -1,0 +1,4 @@
+[package]
+name = "obsidian-render-example"
+version = "0.0.1"
+entrypoint = "lib.typ"

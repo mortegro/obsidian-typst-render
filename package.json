@@ -1,0 +1,34 @@
+{
+    "name": "obsidian-typst-render",
+    "version": "1.0.0",
+    "description": "Render markdown to PDF using local Typst",
+    "main": "main.js",
+    "scripts": {
+        "dev": "node esbuild.config.mjs",
+        "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+        "test": "vitest",
+        "coverage": "vitest run --coverage"
+    },
+    "keywords": [
+        "obsidian",
+        "typst",
+        "pdf"
+    ],
+    "author": "Antigravity",
+    "license": "MIT",
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "@types/ws": "^8.5.10",
+        "builtin-modules": "^3.3.0",
+        "esbuild": "^0.17.3",
+        "obsidian": "^1.5.7",
+        "process": "^0.11.10",
+        "tslib": "^2.4.0",
+        "typescript": "^4.7.4",
+        "vitest": "^1.2.0"
+    },
+    "dependencies": {
+        "js-yaml": "^4.1.0",
+        "@types/js-yaml": "^4.0.9"
+    }
+}
