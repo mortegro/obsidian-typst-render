@@ -8,7 +8,7 @@ This is an example Obsidian vault demonstrating the **`obsidian-typst-render`** 
 2. Enable the **Typst Render** community plugin (install from `obsidian-typst-render` in the community list, or copy `main.js` + `manifest.json` into `.obsidian/plugins/obsidian-typst-render/`).
 3. In plugin settings, make sure:
    - **Typst Executable Path** points to your `typst` binary (default: `typst`)
-   - **Default Package**: `@local/obsidian-render-example:0.0.1`
+   - **Default Package**: `@local/obsidian-render-example:0.0.2`
    - **Default Function**: `simple-report`
 
 ## Vault layout
@@ -21,7 +21,7 @@ vault/
 │   ├── 03 - Forensic Report.md     ← full gutachten demo
 │   └── 04 - Plain Note.md          ← no typst_arguments (function defaults)
 ├── typst-packages/                 ← local Typst packages for this vault
-│   └── obsidian-render-example/0.0.1/
+│   └── obsidian-render-example/0.0.2/
 └── .obsidian/                      ← Obsidian config
 ```
 
@@ -29,7 +29,7 @@ vault/
 
 | Key | Purpose |
 |---|---|
-| `typst-template` | Package specifier, e.g. `@local/obsidian-render-example:0.0.1` |
+| `typst-template` | Package specifier, e.g. `@local/obsidian-render-example:0.0.2` |
 | `typst-function` | Function to call, e.g. `simple-report` |
 | `typst_arguments` | **All** arguments passed to that function (nested dict) |
 

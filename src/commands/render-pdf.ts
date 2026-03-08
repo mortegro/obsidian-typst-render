@@ -72,18 +72,19 @@ export async function renderToPdf(
         //     vault/typst-packages  → vault-local, user-authored packages
         //     plugin/typst-packages → plugin-bundled fallback packages
         //     extraPackagePaths     → user-configured additional roots
-        const parts: string[] = [
-            path.join(vaultRoot, 'typst-packages'),
-            path.join(pluginDir, 'typst-packages'),
-        ];
+        const possiblePaths: string[] = [];
 
         const extras = plugin.settings.extraPackagePaths
             .split(path.delimiter)
             .map(p => p.trim())
             .filter(Boolean);
-        parts.push(...extras);
+        possiblePaths.push(...extras);
+        possiblePaths.push(path.join(vaultRoot, 'typst-packages'));
+        possiblePaths.push(path.join(pluginDir, 'typst-packages'));
 
-        const packagePath = parts.join(path.delimiter);
+        // Typst's --package-path accepts exactly ONE directory.
+        // We find the first custom/local directory that actually exists and pass that.
+        const packagePath = possiblePaths.find(p => fs.existsSync(p));
 
         // ── 7. Compile ────────────────────────────────────────────────────────
         const frontmatterJson = JSON.stringify(frontmatter);

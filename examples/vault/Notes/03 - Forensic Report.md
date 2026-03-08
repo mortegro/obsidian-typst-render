@@ -1,5 +1,5 @@
 ---
-typst-template: "@local/obsidian-render-example:0.0.1"
+typst-template: "@local/obsidian-render-example:0.0.2"
 typst-function: gutachten
 tags:
   - forensic

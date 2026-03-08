@@ -1,5 +1,5 @@
 ---
-typst-template: "@local/obsidian-render-example:0.0.1"
+typst-template: "@local/obsidian-render-example:0.0.2"
 typst-function: simple-report
 tags:
   - example
@@ -32,7 +32,7 @@ Notice the frontmatter above:
 The plugin generates a temporary Typst wrapper like this:
 
 ```typst
-#import "@local/obsidian-render-example:0.0.1": simple-report
+#import "@local/obsidian-render-example:0.0.2": simple-report
 
 #let frontmatter = json(bytes(sys.inputs.frontmatter))
 #let typst-args = if "typst_arguments" in frontmatter {

@@ -7,7 +7,10 @@
         "dev": "node esbuild.config.mjs",
         "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
         "test": "vitest",
-        "coverage": "vitest run --coverage"
+        "coverage": "vitest run --coverage",
+        "postdev": "npm run copy-to-vault",
+        "postbuild": "npm run copy-to-vault",
+        "copy-to-vault": "mkdir -p examples/vault/.obsidian/plugins/obsidian-typst-render && cp main.js manifest.json examples/vault/.obsidian/plugins/obsidian-typst-render/ && cp -r typst-packages examples/vault/ && cp -r typst-packages examples/vault/.obsidian/plugins/obsidian-typst-render/"
     },
     "keywords": [
         "obsidian",

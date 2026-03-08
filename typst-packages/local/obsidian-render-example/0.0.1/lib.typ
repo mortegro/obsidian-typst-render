@@ -1,8 +1,11 @@
 // A very simple Typst report function
 #let simple-report(
   title: "Undefined Title",
+  subtitle: none,
   author: "Anonymous",
   date: datetime.today().display(),
+  abstract: none,
+  ..args,
   body,
 ) = {
   set document(title: title, author: author)
