@@ -1,83 +1,122 @@
 import { App, MarkdownView, Notice, FileSystemAdapter } from 'obsidian';
+import * as fs from 'fs';
 import * as path from 'path';
+import { promisify } from 'util';
 import { parseFrontmatter } from '../frontmatter';
 import { generateWrapper } from '../template';
 import { compileTypst } from '../compiler';
+import { buildVaultFileMap, resolveImages } from '../image-resolver';
 import type TypstRenderPlugin from '../../main';
 // @ts-ignore
 import { shell } from 'electron';
 
-export async function renderToPdf(plugin: TypstRenderPlugin, view: MarkdownView) {
+const writeFileAsync = promisify(fs.writeFile);
+const unlinkAsync = promisify(fs.unlink);
+
+export async function renderToPdf(
+    plugin: TypstRenderPlugin,
+    view: MarkdownView,
+    pluginDir: string
+) {
     const file = view.file;
     if (!file) return;
 
     new Notice(`Rendering ${file.basename} to PDF...`);
 
+    // Temp file path — will hold image-resolved markdown, cleaned up in `finally`
+    let processedSourcePath: string | null = null;
+
     try {
-        // Get vault root path
-        let adapter = plugin.app.vault.adapter;
+        // ── 1. Vault root ─────────────────────────────────────────────────────
+        const adapter = plugin.app.vault.adapter;
         if (!(adapter instanceof FileSystemAdapter)) {
             new Notice('Typst Render only works on desktop with file system adapter');
             return;
         }
         const vaultRoot = adapter.getBasePath();
 
-        // Read file content
-        const content = await plugin.app.vault.read(file);
+        // ── 2. Read & image-resolve source content ────────────────────────────
+        const rawContent = await plugin.app.vault.read(file);
 
-        // Parse inputs
-        const { typstPackage, typstFunction, frontmatter, body } = parseFrontmatter(content, {
+        const fileMap = buildVaultFileMap(plugin.app.vault.getFiles());
+        const resolvedContent = resolveImages(rawContent, fileMap);
+
+        // Write resolved markdown to a hidden temp file inside the vault root
+        // so Typst (which is chroot'd to vaultRoot via --root) can read it.
+        const tempFilename = `.typst-processed-${Date.now()}.md`;
+        processedSourcePath = path.join(vaultRoot, tempFilename);
+        await writeFileAsync(processedSourcePath, resolvedContent, 'utf8');
+
+        // ── 3. Parse frontmatter ──────────────────────────────────────────────
+        const { typstPackage, typstFunction, frontmatter } = parseFrontmatter(rawContent, {
             package: plugin.settings.defaultPackage,
-            function: plugin.settings.defaultFunction
+            function: plugin.settings.defaultFunction,
         });
 
-        // Generate wrapper
-        const sourceFilePath = file.path; // relative to vault root
-
+        // ── 4. Generate wrapper ───────────────────────────────────────────────
+        // Point the wrapper at the temp processed file so cmarker sees
+        // resolved image paths. The path is vault-root-relative.
         const wrapperContent = generateWrapper({
             typstPackage,
             typstFunction,
             rootPath: vaultRoot,
-            sourceFilePath: sourceFilePath
+            sourceFilePath: tempFilename, // relative to vault root → becomes /tempFilename inside typst
         });
 
-        // Prepare paths
+        // ── 5. Output path ────────────────────────────────────────────────────
         const folder = file.parent ? file.parent.path : '/';
-        const outputName = file.basename + '.pdf';
-        // Output in the same folder as source
-        const relativeOutputPath = path.join(folder, outputName);
+        const absoluteOutputPath = path.join(vaultRoot, folder, file.basename + '.pdf');
 
-        const absoluteOutputPath = path.join(vaultRoot, relativeOutputPath);
+        // ── 6. Build two-tier package path ────────────────────────────────────
+        //   Priority (left = higher):
+        //     vault/typst-packages  → vault-local, user-authored packages
+        //     plugin/typst-packages → plugin-bundled fallback packages
+        //     extraPackagePaths     → user-configured additional roots
+        const parts: string[] = [
+            path.join(vaultRoot, 'typst-packages'),
+            path.join(pluginDir, 'typst-packages'),
+        ];
 
-        // JSON stringify frontmatter
+        const extras = plugin.settings.extraPackagePaths
+            .split(path.delimiter)
+            .map(p => p.trim())
+            .filter(Boolean);
+        parts.push(...extras);
+
+        const packagePath = parts.join(path.delimiter);
+
+        // ── 7. Compile ────────────────────────────────────────────────────────
         const frontmatterJson = JSON.stringify(frontmatter);
 
-        const packagePath = path.join(vaultRoot, 'typst-packages');
-
-        // Compile
         const result = await compileTypst({
             typstPath: plugin.settings.typstPath,
             wrapperContent,
             outputPath: absoluteOutputPath,
             rootPath: vaultRoot,
             frontmatterJson,
-            packagePath
+            packagePath,
         });
 
         if (result.success) {
             new Notice('PDF rendered successfully!');
-            // Open the PDF
             shell.openPath(absoluteOutputPath);
         } else {
             new Notice('Typst compilation failed. See console for details.');
             console.error('Typst Error:', result.stderr);
-
-            // Show error in a modal maybe?
             new Notice(`Error: ${result.stderr.substring(0, 200)}...`);
         }
 
     } catch (e) {
         new Notice('Error rendering PDF: ' + e);
         console.error(e);
+    } finally {
+        // Clean up temp processed markdown file
+        if (processedSourcePath) {
+            try {
+                await unlinkAsync(processedSourcePath);
+            } catch {
+                // Ignore cleanup errors
+            }
+        }
     }
 }

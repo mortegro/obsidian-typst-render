@@ -18,7 +18,7 @@ export function generateWrapper(opts: {
 }
 
 // Frontmatter is passed in as a JSON-encoded sys input from the TypeScript plugin.
-#let frontmatter = json.decode(sys.inputs.frontmatter)
+#let frontmatter = json(bytes(sys.inputs.frontmatter))
 
 // Extract typst_arguments — the only keys forwarded to the template function.
 // If typst_arguments is absent the function receives only the document body (fine for

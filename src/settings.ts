@@ -5,12 +5,22 @@ export interface TypstRenderSettings {
     typstPath: string;
     defaultPackage: string;
     defaultFunction: string;
+    /**
+     * Additional package search paths, colon-separated on Linux/macOS or
+     * semicolon-separated on Windows (matches Node's path.delimiter convention).
+     * These are appended AFTER the vault's typst-packages/ folder and the
+     * plugin-bundled typst-packages/ folder in the search order.
+     *
+     * Example: "/home/user/my-typst-packages"
+     */
+    extraPackagePaths: string;
 }
 
 export const DEFAULT_SETTINGS: TypstRenderSettings = {
     typstPath: 'typst',
     defaultPackage: '@local/obsidian-render-example:0.0.1',
-    defaultFunction: 'gutachten'
+    defaultFunction: 'gutachten',
+    extraPackagePaths: '',
 };
 
 export class TypstRenderSettingTab extends PluginSettingTab {
@@ -56,6 +66,23 @@ export class TypstRenderSettingTab extends PluginSettingTab {
                 .setValue(this.plugin.settings.defaultFunction)
                 .onChange(async (value) => {
                     this.plugin.settings.defaultFunction = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        new Setting(containerEl)
+            .setName('Extra Package Paths')
+            .setDesc(
+                'Additional directories to search for Typst packages, ' +
+                'separated by ":" on Linux/macOS or ";" on Windows. ' +
+                'Each directory must follow the typst package layout: ' +
+                '{namespace}/{name}/{version}/typst.toml. ' +
+                'These are searched after the vault\'s typst-packages/ folder.'
+            )
+            .addText(text => text
+                .setPlaceholder('/home/user/my-typst-packages')
+                .setValue(this.plugin.settings.extraPackagePaths)
+                .onChange(async (value) => {
+                    this.plugin.settings.extraPackagePaths = value;
                     await this.plugin.saveSettings();
                 }));
     }

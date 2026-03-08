@@ -34,7 +34,7 @@ The plugin generates a temporary Typst wrapper like this:
 ```typst
 #import "@local/obsidian-render-example:0.0.1": simple-report
 
-#let frontmatter = json.decode(sys.inputs.frontmatter)
+#let frontmatter = json(bytes(sys.inputs.frontmatter))
 #let typst-args = if "typst_arguments" in frontmatter {
   frontmatter.typst_arguments
 } else { (:) }

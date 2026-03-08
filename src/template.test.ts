@@ -17,7 +17,7 @@ describe('generateWrapper', () => {
 
     it('decodes frontmatter from sys.inputs', () => {
         const result = generateWrapper(opts);
-        expect(result).toContain('#let frontmatter = json.decode(sys.inputs.frontmatter)');
+        expect(result).toContain('#let frontmatter = json(bytes(sys.inputs.frontmatter))');
     });
 
     it('uses typst_arguments unpack pattern — the only robust approach', () => {

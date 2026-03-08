@@ -49,7 +49,7 @@ $endif$
 #let cite(c) = ref(label(c))
 
 #show: doc => conf(
-  frontmatter: json.decode(`$meta-json$`.text),
+  frontmatter: json(bytes(`$meta-json$`.text)),
   doc,
 )
 
