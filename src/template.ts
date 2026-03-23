@@ -58,6 +58,31 @@ export function generateWrapper(opts: {
 
 // Read the markdown file, strip frontmatter, and render with cmarker.
 #let content = read("${sourcePath}")
-#render(remove-frontmatter(content), smart-punctuation: true, h1-level: 1)
+
+// cmarker's eval() runs in the cmarker package context, so image() paths
+// resolve relative to cmarker's package dir — not the vault root.
+// We pre-read image bytes from the wrapper (which lives at --root) and inject
+// a custom image function via scope that serves the pre-loaded data.
+#let _img-regex = regex("!\\[([^\\]]*)\\]\\((/[^)]+)\\)")
+#let _body = remove-frontmatter(content)
+#let _img-cache = {
+  let cache = (:)
+  for m in _body.matches(_img-regex) {
+    let src = m.captures.at(1)
+    if src not in cache {
+      cache.insert(src, read(src, encoding: none))
+    }
+  }
+  cache
+}
+#let _vault-image(src, alt: none, ..args) = {
+  if src in _img-cache {
+    image(bytes(_img-cache.at(src)), alt: alt, ..args)
+  } else {
+    image(src, alt: alt, ..args)
+  }
+}
+
+#render(_body, smart-punctuation: true, h1-level: 1, scope: (image: _vault-image))
 `;
 }

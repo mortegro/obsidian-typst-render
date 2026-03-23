@@ -42,6 +42,13 @@ describe('generateWrapper', () => {
         const result = generateWrapper({ ...opts, sourceFilePath: '/already/absolute.md' });
         expect(result).toContain('read("/already/absolute.md")');
     });
+
+    it('injects vault-image scope for cmarker to resolve images from vault root', () => {
+        const result = generateWrapper(opts);
+        expect(result).toContain('scope: (image: _vault-image)');
+        expect(result).toContain('_img-cache');
+        expect(result).toContain('read(src, encoding: none)');
+    });
 });
 
 describe('generateWrapper — input validation', () => {
