@@ -22,7 +22,7 @@ typst_arguments:
   datum: "23.02.2026"
   unterschrift: false
 ---
-
+bil
 # Explorationsgespräch
 
 Das Erstgespräch fand am 15. August 2025 in den Räumlichkeiten der Praxis statt.

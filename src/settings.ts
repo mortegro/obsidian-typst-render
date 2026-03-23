@@ -8,8 +8,9 @@ export interface TypstRenderSettings {
     /**
      * Additional package search paths, colon-separated on Linux/macOS or
      * semicolon-separated on Windows (matches Node's path.delimiter convention).
-     * These are appended AFTER the vault's typst-packages/ folder and the
-     * plugin-bundled typst-packages/ folder in the search order.
+     * These have the HIGHEST priority: extra paths > vault/typst-packages >
+     * plugin-bundled typst-packages. All existing directories are merged into
+     * a single staging directory so every package source is visible to Typst.
      *
      * Example: "/home/user/my-typst-packages"
      */
@@ -18,8 +19,8 @@ export interface TypstRenderSettings {
 
 export const DEFAULT_SETTINGS: TypstRenderSettings = {
     typstPath: 'typst',
-    defaultPackage: '@local/obsidian-render-example:0.0.1',
-    defaultFunction: 'gutachten',
+    defaultPackage: '@local/obsidian-render-example:0.0.2',
+    defaultFunction: 'simple-report',
     extraPackagePaths: '',
 };
 
@@ -51,7 +52,7 @@ export class TypstRenderSettingTab extends PluginSettingTab {
             .setName('Default Package')
             .setDesc('Default typst package to use if not specified in frontmatter')
             .addText(text => text
-                .setPlaceholder('@local/obsidian-render-example:0.0.1')
+                .setPlaceholder('@local/obsidian-render-example:0.0.2')
                 .setValue(this.plugin.settings.defaultPackage)
                 .onChange(async (value) => {
                     this.plugin.settings.defaultPackage = value;
@@ -62,7 +63,7 @@ export class TypstRenderSettingTab extends PluginSettingTab {
             .setName('Default Function')
             .setDesc('Default template function to use if not specified in frontmatter')
             .addText(text => text
-                .setPlaceholder('gutachten')
+                .setPlaceholder('simple-report')
                 .setValue(this.plugin.settings.defaultFunction)
                 .onChange(async (value) => {
                     this.plugin.settings.defaultFunction = value;

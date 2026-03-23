@@ -14,7 +14,7 @@ export function parseFrontmatter(
     content: string,
     defaults: { package: string; function: string }
 ): TypstFrontmatter {
-    const frontmatterRegex = /^---\n([\s\S]*?)\n---\n/;
+    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
     const match = content.match(frontmatterRegex);
 
     if (!match) {

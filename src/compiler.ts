@@ -1,4 +1,5 @@
 import { execFile } from 'child_process';
+import { randomUUID } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { promisify } from 'util';
@@ -16,14 +17,8 @@ export async function compileTypst(opts: {
     packagePath?: string;
 }): Promise<{ success: boolean; stderr: string }> {
 
-    // Create a temporary wrapper file
-    // We'll place it in the rootPath to ensure relative imports (if any) work as expected
-    // but to avoid cluttering the vault, we might want to put it in a hidden folder or temp.
-    // However, Typst's --root limits access. If we put it in /tmp, it might not be able to read files in rootPath if rootPath is not a parent of /tmp (which it isn't).
-    // So wrapper MUST be inside rootPath or we must allow reading outside root.
-    // Safest is to put it in rootPath with a hidden name.
-
-    const wrapperPath = path.join(opts.rootPath, '.typst-wrapper-' + Date.now() + '.typ');
+    // Wrapper MUST live inside rootPath because Typst's --root limits filesystem access.
+    const wrapperPath = path.join(opts.rootPath, `.typst-wrapper-${randomUUID()}.typ`);
 
     try {
         await writeFileAsync(wrapperPath, opts.wrapperContent);

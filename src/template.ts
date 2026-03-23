@@ -1,15 +1,44 @@
+/** Version of the cmarker package used for markdown rendering inside Typst. */
+export const CMARKER_VERSION = '0.1.8';
+
+/**
+ * Validates a Typst package specifier (e.g. `@local/obsidian-render-example:0.0.1`).
+ * Allows `@namespace/name:major.minor.patch`.
+ */
+const PACKAGE_PATTERN = /^@[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*:\d+\.\d+\.\d+$/;
+
+/**
+ * Validates a Typst identifier used as a function name.
+ * Typst identifiers may contain letters, digits, and hyphens but must start with a letter.
+ */
+const IDENTIFIER_PATTERN = /^[a-zA-Z][a-zA-Z0-9-]*$/;
+
 export function generateWrapper(opts: {
   typstPackage: string;
   typstFunction: string;
   rootPath: string;
   sourceFilePath: string;
 }): string {
+  // Guard against code injection via frontmatter values
+  if (!PACKAGE_PATTERN.test(opts.typstPackage)) {
+    throw new Error(
+      `Invalid Typst package specifier: "${opts.typstPackage}". ` +
+      `Expected format: @namespace/name:major.minor.patch`
+    );
+  }
+  if (!IDENTIFIER_PATTERN.test(opts.typstFunction)) {
+    throw new Error(
+      `Invalid Typst function name: "${opts.typstFunction}". ` +
+      `Must start with a letter and contain only letters, digits, or hyphens.`
+    );
+  }
+
   // Ensure sourceFilePath starts with / (relative to Typst --root)
   const sourcePath = opts.sourceFilePath.startsWith('/') ? opts.sourceFilePath : '/' + opts.sourceFilePath;
 
   return `\
 #import "${opts.typstPackage}": ${opts.typstFunction}
-#import "@preview/cmarker:0.1.8": render
+#import "@preview/cmarker:${CMARKER_VERSION}": render
 
 // Strip YAML frontmatter from the markdown source so cmarker only receives the body.
 #let remove-frontmatter(content) = {

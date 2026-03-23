@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateWrapper } from './template';
+import { generateWrapper, CMARKER_VERSION } from './template';
 
 describe('generateWrapper', () => {
     const opts = {
@@ -12,7 +12,7 @@ describe('generateWrapper', () => {
     it('imports the correct package and function', () => {
         const result = generateWrapper(opts);
         expect(result).toContain('#import "@local/pkg:1.0.0": render-func');
-        expect(result).toContain('#import "@preview/cmarker:0.1.8": render');
+        expect(result).toContain(`#import "@preview/cmarker:${CMARKER_VERSION}": render`);
     });
 
     it('decodes frontmatter from sys.inputs', () => {
@@ -41,5 +41,81 @@ describe('generateWrapper', () => {
     it('preserves leading / on source path if already absolute', () => {
         const result = generateWrapper({ ...opts, sourceFilePath: '/already/absolute.md' });
         expect(result).toContain('read("/already/absolute.md")');
+    });
+});
+
+describe('generateWrapper — input validation', () => {
+    const validOpts = {
+        typstPackage: '@local/pkg:1.0.0',
+        typstFunction: 'my-func',
+        rootPath: '/vault',
+        sourceFilePath: 'note.md',
+    };
+
+    it('accepts valid @local package specifiers', () => {
+        expect(() => generateWrapper(validOpts)).not.toThrow();
+    });
+
+    it('accepts valid @preview package specifiers', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstPackage: '@preview/cmarker:0.1.8',
+        })).not.toThrow();
+    });
+
+    it('accepts hyphenated function names', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstFunction: 'simple-report',
+        })).not.toThrow();
+    });
+
+    it('rejects package specifier with injected Typst code', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstPackage: 'foo": evil\n#panic("pwned")',
+        })).toThrow(/Invalid Typst package specifier/);
+    });
+
+    it('rejects package specifier missing version', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstPackage: '@local/pkg',
+        })).toThrow(/Invalid Typst package specifier/);
+    });
+
+    it('rejects package specifier missing namespace', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstPackage: 'pkg:1.0.0',
+        })).toThrow(/Invalid Typst package specifier/);
+    });
+
+    it('rejects function name with quotes', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstFunction: 'func"inject',
+        })).toThrow(/Invalid Typst function name/);
+    });
+
+    it('rejects function name with spaces', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstFunction: 'func name',
+        })).toThrow(/Invalid Typst function name/);
+    });
+
+    it('rejects function name starting with digit', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstFunction: '1func',
+        })).toThrow(/Invalid Typst function name/);
+    });
+
+    it('rejects empty function name', () => {
+        expect(() => generateWrapper({
+            ...validOpts,
+            typstFunction: '',
+        })).toThrow(/Invalid Typst function name/);
     });
 });

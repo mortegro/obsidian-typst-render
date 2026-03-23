@@ -127,4 +127,19 @@ typst_arguments:
             },
         });
     });
+
+    it('handles Windows \\r\\n line endings', () => {
+        const input = "---\r\ntypst-template: \"pkg\"\r\ntypst-function: \"fn\"\r\n---\r\nBody";
+        const result = parseFrontmatter(input, defaults);
+        expect(result.typstPackage).toBe('pkg');
+        expect(result.typstFunction).toBe('fn');
+        expect(result.body).toBe('Body');
+    });
+
+    it('handles frontmatter at EOF without trailing newline', () => {
+        const input = "---\ntypst-template: \"pkg\"\n---";
+        const result = parseFrontmatter(input, defaults);
+        expect(result.typstPackage).toBe('pkg');
+        expect(result.body).toBe('');
+    });
 });

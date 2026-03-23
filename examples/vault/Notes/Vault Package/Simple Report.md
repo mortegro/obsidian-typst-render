@@ -7,14 +7,13 @@ tags:
 aliases:
   - Simple Report
 typst_arguments:
-  title: "Getting Started with Typst Render"
-  subtitle: "A minimal example note"
-  author: "Your Name"
-  date: "2026-02-23"
-  abstract: >
-    This note demonstrates how the obsidian-typst-render plugin passes
-    only the typst_arguments to the template function, keeping all other
-    Obsidian frontmatter keys (tags, aliases, etc.) safely isolated.
+  title: Getting Started with Typst Render
+  subtitle: A minimal example note
+  author: Your Name
+  date: 2026-02-23
+  abstract: |
+    This note demonstrates how the obsidian-typst-render plugin passes only the typst_arguments to the template function, keeping all other Obsidian frontmatter keys (tags, aliases, etc.) safely isolated.
+cssclasses:
 ---
 
 # Introduction
