@@ -65,6 +65,8 @@ export function generateWrapper(opts: {
 // a custom image function via scope that serves the pre-loaded data.
 #let _img-regex = regex("!\\[([^\\]]*)\\]\\((/[^)]+)\\)")
 #let _body = remove-frontmatter(content)
+// Merge h6 headings with the following paragraph into a single run-in line.
+#let _body = _body.replace(regex("(?m)^###### (.+?)\\n+"), m => "*[" + m.captures.at(0) + "]* ")
 #let _img-cache = {
   let cache = (:)
   for m in _body.matches(_img-regex) {
