@@ -49,6 +49,16 @@ export function buildVaultFileMap(files: VaultFileEntry[]): Map<string, string> 
  * @returns        - markdown with image src attributes replaced
  */
 export function resolveImages(content: string, fileMap: Map<string, string>): string {
+    // ─── 0. Protect code spans & fenced blocks from image resolution ──────────
+    // Replace them with placeholders, run image resolution, then restore.
+    const codeSlots: string[] = [];
+    const PLACEHOLDER = '\x00CODE';
+    // Fenced code blocks (``` ... ```) and inline code (` ... `)
+    content = content.replace(/```[\s\S]*?```|`[^`\n]+`/g, (m) => {
+        codeSlots.push(m);
+        return PLACEHOLDER + (codeSlots.length - 1) + '\x00';
+    });
+
     // ─── 1. Obsidian wiki embeds: ![[filename.ext]] or ![[filename.ext|alt]] ───
     // Must be handled before the standard-MD regex to avoid double-processing.
     content = content.replace(
@@ -83,6 +93,9 @@ export function resolveImages(content: string, fileMap: Map<string, string>): st
             return match;
         }
     );
+
+    // ─── 3. Restore code spans & fenced blocks ──────────────────────────────
+    content = content.replace(/\x00CODE(\d+)\x00/g, (_, i) => codeSlots[Number(i)]);
 
     return content;
 }

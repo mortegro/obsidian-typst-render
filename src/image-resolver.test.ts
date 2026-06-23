@@ -125,4 +125,20 @@ describe('resolveImages — edge cases', () => {
         const output = resolveImages(input, fileMap);
         expect(output).toBe('![Logo](/Assets/logo.png)');
     });
+
+    it('does not resolve image references inside inline code', () => {
+        const input = 'Use `![[photo.jpg]]` to embed images.';
+        expect(resolveImages(input, fileMap)).toBe(input);
+    });
+
+    it('does not resolve image references inside fenced code blocks', () => {
+        const input = '```\n![[photo.jpg]]\n![alt](logo.png)\n```';
+        expect(resolveImages(input, fileMap)).toBe(input);
+    });
+
+    it('resolves images outside code but preserves code spans', () => {
+        const input = 'See `![[photo.jpg]]` syntax:\n\n![[logo.png]]';
+        const output = resolveImages(input, fileMap);
+        expect(output).toBe('See `![[photo.jpg]]` syntax:\n\n![logo.png](/Assets/logo.png)');
+    });
 });
